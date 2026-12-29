@@ -57,12 +57,12 @@ cpu_intrpt_restore:
 .macro FREERTOS_RESTORE_MSTATUS
     li       t1, 0
 
-    #ifdef CONFIG_RISC_VECTOR_ENABLED
+    #if CONFIG_RISCV_VECTOR_ENABLED
         csrr     t0, vlenb
         slli     t0, t0, 5
         add      t1, t1, t0
         addi     t1, t1, 40
-    #endif  /* CONFIG_RISC_VECTOR_ENABLED */
+    #endif  /* CONFIG_RISCV_VECTOR_ENABLED */
 
     #if CONFIG_RISCV_FPU_ENABLED
         addi     t1, t1, (256 + 8)
@@ -221,6 +221,7 @@ MachineSoftwareIRQ_Handler:
             vsb.v    v24, (sp)
         #elif (__riscv_v == 1000000)
             vsetvli  zero, zero, e8, m8, ta, ma
+            csrwi    vstart, 0
             vs8r.v   v0, (sp)
             add      sp, sp, t0
             vs8r.v   v8, (sp)
@@ -305,6 +306,7 @@ MachineSoftwareIRQ_Handler:
             add      sp, sp, t0
         #elif (__riscv_v == 1000000)
             vsetvli  zero, zero, e8, m8, ta, ma
+            csrwi    vstart, 0
             vl8r.v   v0, (sp)
             add      sp, sp, t0
             vl8r.v   v8, (sp)
@@ -314,14 +316,14 @@ MachineSoftwareIRQ_Handler:
             vl8r.v   v24, (sp)
             add      sp, sp, t0
         #endif
-        lwu     t0, (0 +0)(sp)
-        lwu     t1, (4 +4)(sp)
-        lwu     t2, (8 +8)(sp)
+        ld      t0, (0 +0)(sp)
+        ld      t1, (4 +4)(sp)
+        ld      t2, (8 +8)(sp)
         vsetvl  zero, t0, t1
         csrw    vstart, t2
-        lwu     t2, (12 +12)(sp)
+        ld      t2, (12 +12)(sp)
         csrw    vxsat, t2
-        lwu     t2, (16 +16)(sp)
+        ld      t2, (16 +16)(sp)
         csrw    vxrm, t2
         addi    sp, sp, (20+20)
         j       14f
